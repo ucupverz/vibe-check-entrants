@@ -1,0 +1,9 @@
+{
+  "name": "vibe-check-entrants",
+  "private": true,
+  "type": "module",
+  "description": "make.fun entry: BOUNTY.json naming the one-line bounties this account sponsors",
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -20,13 +20,17 @@ const MAX_ITEM_CHARS = 2048;
 const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-let text: string;
-try {
-  text = readFileSync(join(botDir, 'BOUNTY.json'), 'utf8');
-} catch (err) {
-  console.error(`cannot read BOUNTY.json from ${botDir}: ${(err as Error).message}`);
-  process.exit(2);
+function readEntry(file: string): string {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch (err) {
+    console.error(`cannot read BOUNTY.json from ${botDir}: ${(err as Error).message}`);
+    process.exit(2);
+    throw err;
+  }
 }
+
+const text = readEntry(join(botDir, 'BOUNTY.json'));
 
 const bytes = Buffer.byteLength(text, 'utf8');
 if (bytes > MAX_FILE_BYTES) {
@@ -69,4 +73,10 @@ for (const item of named) {
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, 'BOUNTY.json'), text);
+
+const bytesOut = readFileSync(join(outputDir, 'BOUNTY.json'), 'utf8');
+if (bytesOut !== text) {
+  console.error('the file written does not match the file read');
+  process.exit(1);
+}
 console.log(`wrote ${named.length} bounty address(es) to ${join(outputDir, 'BOUNTY.json')}`);
